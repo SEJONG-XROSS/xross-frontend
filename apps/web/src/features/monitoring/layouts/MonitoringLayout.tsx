@@ -4,6 +4,7 @@ import MonitoringPage from "@/features/monitoring/pages/MonitoringPage";
 import { useAlertStream } from "@/features/monitoring/hooks/useAlertStream";
 import { useEventStream } from "@/features/monitoring/hooks/useEventStream";
 import { getTodayStr } from "@/shared/lib/date";
+import { combineStreamStatus, type StreamStatus } from "@xross/core";
 import type {
   AlertResponse,
   EventResponse,
@@ -17,7 +18,8 @@ function isValidDateStr(s: string | null): s is string {
 export interface MonitoringContext {
   alerts: AlertResponse[];
   events: EventResponse[];
-  connected: boolean;
+  /** 알림·이벤트 두 스트림을 합친 연결 상태 — 하나라도 끊기면 끊김으로 표시 */
+  streamStatus: StreamStatus;
   selectedDate: string;
   setSelectedDate: (d: string) => void;
 }
@@ -55,13 +57,13 @@ export default function MonitoringLayout() {
     [setSearchParams],
   );
 
-  const { events } = useEventStream(selectedDate);
-  const { alerts, connected } = useAlertStream(selectedDate);
+  const eventStream = useEventStream(selectedDate);
+  const alertStream = useAlertStream(selectedDate);
 
   const context: MonitoringContext = {
-    alerts,
-    events,
-    connected,
+    alerts: alertStream.alerts,
+    events: eventStream.events,
+    streamStatus: combineStreamStatus(alertStream.status, eventStream.status),
     selectedDate,
     setSelectedDate,
   };

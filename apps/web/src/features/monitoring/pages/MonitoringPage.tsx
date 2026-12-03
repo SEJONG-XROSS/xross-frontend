@@ -86,7 +86,7 @@ function buildChartData(
 export default function MonitoringPage({
   alerts,
   events,
-  connected,
+  streamStatus,
   selectedDate,
   setSelectedDate,
 }: MonitoringContext) {
@@ -122,7 +122,7 @@ export default function MonitoringPage({
             </div>
             <AnalyticsPanel behaviorStats={behaviorStats} paymentStats={paymentStats} chartData={chartData} date={selectedDate} />
           </div>
-          <EventLogPanel alerts={alerts} connected={connected} />
+          <EventLogPanel alerts={alerts} status={streamStatus} />
         </main>
       ) : (
         // ── 모바일/태블릿: 탭 전환 ──────────────── 
@@ -176,7 +176,7 @@ export default function MonitoringPage({
             )}
 
             {mobileTab === "events" && (
-              <EventLogPanel alerts={alerts} connected={connected} standalone />
+              <EventLogPanel alerts={alerts} status={streamStatus} standalone />
             )}
           </div>
         </div>

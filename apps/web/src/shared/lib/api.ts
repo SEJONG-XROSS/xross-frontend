@@ -1,5 +1,6 @@
-import { createApiClient, setApiClient, getBaseURL } from '@xross/core';
+import { createApiClient, setApiClient, setStreamAdapter, getBaseURL } from '@xross/core';
 import { useAuthStore } from '@/features/auth/store/auth.store';
+import { fetchStreamAdapter } from '@/shared/lib/stream';
 
 // module-level 초기화 — 이 파일이 import될 때 한 번 실행
 const client = createApiClient(import.meta.env.VITE_API_BASE_URL as string, {
@@ -11,8 +12,7 @@ const client = createApiClient(import.meta.env.VITE_API_BASE_URL as string, {
 });
 
 setApiClient(client);
-
-/** SSE/WebRTC 등 raw URL 구성용 (useEventStream, useAlertStream에서 사용) */
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
+// 실시간 스트림(@xross/core useAlertStream·useEventStream)의 전송 계층
+setStreamAdapter(fetchStreamAdapter);
 
 export { getBaseURL };

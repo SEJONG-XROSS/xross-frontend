@@ -1,6 +1,6 @@
 // API Client
-export { createApiClient, setApiClient, getApiClient, getBaseURL, setStreamAdapter, getStreamAdapter } from './api/client';
-export type { AuthAdapter, StreamAdapter, SSEEvent } from './api/client';
+export { createApiClient, setApiClient, getApiClient, getBaseURL, setStreamAdapter, getStreamAdapter, createStreamError } from './api/client';
+export type { AuthAdapter, StreamAdapter, StreamError, SSEEvent } from './api/client';
 
 // API Functions
 export * from './api/auth.api';
@@ -27,6 +27,7 @@ export * from './mappers/pos';
 export * from './utils/date';
 export * from './utils/cn';
 export * from './utils/sortAlerts';
+export * from './utils/streamStatus';
 export * from './business/pos';
 
 // Hooks
@@ -40,6 +41,7 @@ export * from './hooks/useAlert';
 export * from './hooks/useAlerts';
 export * from './hooks/usePayment';
 export * from './hooks/usePosTransactions';
+export * from './hooks/useLiveStream';
 export * from './hooks/useAlertStream';
 export * from './hooks/useEventStream';
 export * from './hooks/useVideoPlayback';

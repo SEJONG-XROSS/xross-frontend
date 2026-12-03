@@ -10,14 +10,33 @@ export interface SSEEvent {
   data: string;
 }
 
-/** SSE 전송 계층 어댑터 — web: fetch+ReadableStream, RN: react-native-sse */
+/** 스트림 실패 — 서버가 HTTP 응답을 준 경우에만 status가 있다 (네트워크 오류·정상 종료는 없음) */
+export interface StreamError extends Error {
+  status?: number;
+}
+
+export function createStreamError(message: string, status?: number): StreamError {
+  const error = new Error(message) as StreamError;
+  if (status != null) error.status = status;
+  return error;
+}
+
+/**
+ * SSE 전송 계층 어댑터 — web: fetch+ReadableStream, RN: react-native-sse
+ *
+ * 어댑터는 연결·수신만 담당하고 재연결은 하지 않는다. 재연결·폴백·무응답 감지는
+ * 공용 훅(useLiveStream)이 맡아, 재연결할 때마다 최신 prevId로 URL을 다시 만든다.
+ */
 export interface StreamAdapter {
   open(opts: {
     url: string;
     headers?: Record<string, string>;
-    onMessage: (event: SSEEvent) => void;
-    onError: (error: Error) => void;
     onOpen?: () => void;
+    onMessage: (event: SSEEvent) => void;
+    /** 서버에서 바이트가 도착할 때마다(heartbeat 주석 포함). 지원하는 어댑터만 호출 — 무응답 감지 타이머를 늦춘다 */
+    onActivity?: () => void;
+    /** 연결 실패·끊김·서버의 정상 종료. 한 연결에서 한 번만, cleanup으로 직접 닫은 경우엔 호출하지 않는다 */
+    onError: (error: StreamError) => void;
   }): () => void; // cleanup 함수 반환
 }
 

@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { getTodayStr, useAlertStream, useEventStream } from '@xross/core';
+import { getTodayStr, useAlertStream, useEventStream, combineStreamStatus } from '@xross/core';
 import { useAuthStore } from '@/shared/auth/store';
 import { cn } from '@xross/core';
 import { MonitoringHeader } from '../components/MonitoringHeader';
@@ -41,8 +41,12 @@ export function MonitoringScreen() {
     }, []),
   );
 
-  const { alerts, connected } = useAlertStream({ storeId, accessToken, date, enabled: streamEnabled });
-  const { events } = useEventStream({ storeId, accessToken, date, enabled: streamEnabled });
+  const alertStream = useAlertStream({ storeId, accessToken, date, enabled: streamEnabled });
+  const eventStream = useEventStream({ storeId, accessToken, date, enabled: streamEnabled });
+  const { alerts } = alertStream;
+  const { events } = eventStream;
+  // 두 스트림 중 하나라도 끊기면 연결 표시에도 드러나게 합친다
+  const streamStatus = combineStreamStatus(alertStream.status, eventStream.status);
 
   const criticalCount = alerts.filter(
     (a: { status: string }) => a.status === 'PENDING' || a.status === 'SENT',
@@ -100,7 +104,7 @@ export function MonitoringScreen() {
         </ScrollView>
       </View>
       <View className={cn('flex-1', tab !== 'events' && 'hidden')}>
-        <EventLogPanel alerts={alerts} connected={connected} />
+        <EventLogPanel alerts={alerts} status={streamStatus} />
       </View>
 
       <EventLogModal

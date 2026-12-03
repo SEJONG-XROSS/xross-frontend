@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import type { AlertResponse, AlertSortKey } from '@xross/core';
-import { cn, sortAlerts } from '@xross/core';
+import type { AlertResponse, AlertSortKey, StreamStatus } from '@xross/core';
+import { cn, sortAlerts, isStreamHealthy, STREAM_STATUS_LABEL } from '@xross/core';
 import { EventCard } from './EventCard';
 
 interface Props {
   alerts: AlertResponse[];
-  connected?: boolean;
+  status?: StreamStatus;
 }
 
 const SORT_OPTIONS: { key: AlertSortKey; label: string }[] = [
@@ -15,7 +15,7 @@ const SORT_OPTIONS: { key: AlertSortKey; label: string }[] = [
   { key: 'priority', label: '중요도순' },
 ];
 
-export function EventLogPanel({ alerts, connected }: Props) {
+export function EventLogPanel({ alerts, status = 'connecting' }: Props) {
   const [sortKey, setSortKey] = useState<AlertSortKey>('recent');
 
   const sortedAlerts = useMemo(
@@ -31,7 +31,10 @@ export function EventLogPanel({ alerts, connected }: Props) {
     <View className="flex-1 bg-monitor-bg">
       <View className="flex-row items-center justify-between px-4 py-3 border-b border-monitor-border bg-monitor-card-bg">
         <View className="flex-row items-center gap-2">
-          <View className={cn('w-1.5 h-1.5 rounded-full', connected ? 'bg-monitor-accent-green' : 'bg-monitor-text-dim')} />
+          <View
+            accessibilityLabel={STREAM_STATUS_LABEL[status]}
+            className={cn('w-1.5 h-1.5 rounded-full', isStreamHealthy(status) ? 'bg-monitor-accent-green' : 'bg-monitor-text-dim')}
+          />
           <Text className="text-xs font-bold text-monitor-text tracking-wide">
             실시간 탐지 로그
           </Text>

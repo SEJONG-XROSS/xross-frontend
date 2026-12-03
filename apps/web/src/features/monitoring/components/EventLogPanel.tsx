@@ -3,11 +3,18 @@ import type { AlertResponse } from "@/features/monitoring/api/monitoring.types";
 import EventCard from "@/features/monitoring/components/EventCard";
 import { useMonitoringUiStore } from "@/features/monitoring/store/monitoringUi.store";
 import LogsIcon from "@/assets/icons/logs.svg?react";
-import { cn, sortAlerts, type AlertSortKey } from "@xross/core";
+import {
+  cn,
+  sortAlerts,
+  isStreamHealthy,
+  STREAM_STATUS_LABEL,
+  type AlertSortKey,
+  type StreamStatus,
+} from "@xross/core";
 
 interface EventLogPanelProps {
   alerts: AlertResponse[];
-  connected?: boolean;
+  status?: StreamStatus;
   /** 모바일 탭에서 독립 뷰로 표시될 때 true — 보더/고정폭 제거 */
   standalone?: boolean;
 }
@@ -19,7 +26,7 @@ const SORT_OPTIONS: { key: AlertSortKey; label: string }[] = [
 
 export default function EventLogPanel({
   alerts,
-  connected,
+  status = "connecting",
   standalone,
 }: EventLogPanelProps) {
   const sortKey = useMonitoringUiStore((s) => s.alertSortKey);
@@ -57,9 +64,11 @@ export default function EventLogPanel({
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                connected ? "bg-monitor-accent-green" : "bg-monitor-text-dim",
+                isStreamHealthy(status)
+                  ? "bg-monitor-accent-green"
+                  : "bg-monitor-text-dim",
               )}
-              title={connected ? "실시간 연결됨" : "연결 중..."}
+              title={STREAM_STATUS_LABEL[status]}
             />
           </div>
           {criticalCount > 0 && (
